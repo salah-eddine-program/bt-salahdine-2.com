@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://salah-eddine-program.github.io/bt-salahdine.com/sitemap.xml

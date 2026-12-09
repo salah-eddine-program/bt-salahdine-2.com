@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { content, sectionSlugs, siteData } from '../data/site';
+import githubRepos from '../data/github-repos.json';
+const { lang, section } = Astro.props;
+const t = content[lang];
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const markdownProjects = (await getCollection('projects')).filter(({ data }) => data.lang === lang);
+const journalEntries = (await getCollection('journal')).filter(({ data }) => data.lang === lang && !data.draft).sort((a, b) => (b.data.pubDate?.getTime() ?? 0) - (a.data.pubDate?.getTime() ?? 0));
+const [title, desc] = t.sections[section];
+const projectRecords = [
+  { title:t.ui.projectControl, desc:t.ui.controlDesc, award:t.ui.second, url:`${base}project/control-pump.html`, image:`${base}images/control-system.jpg`, tags:['Arduino','GSM','C++','Electronics'] },
+  { title:t.ui.projectSolar, desc:t.ui.solarDesc, award:t.ui.first, url:`${base}project/solar-pump.html`, image:`${base}images/solar-system.png`, tags:['Arduino','Solar energy','Water'] },
+];
+const local = (slug: string) => base + (lang === 'ar' ? '' : lang + '/') + slug + '/';
+const searchItems = [
+  ...sectionSlugs.map((category)=>({category,title:t.sections[category][0],description:t.sections[category][1],href:local(category)})),
+  {category:'projects',title:t.ui.projectControl,description:t.ui.controlDesc,href:`${base}project/control-pump.html`},
+  {category:'projects',title:t.ui.projectSolar,description:t.ui.solarDesc,href:`${base}project/solar-pump.html`},
+  ...t.experience.map(([itemTitle,,description])=>({category:'experience',title:itemTitle,description,href:local('experience')})),
+];
+const langNames = { ar:{name:'الاسم',email:'البريد الإلكتروني',subject:'الموضوع',message:'الرسالة'}, en:{name:'Name',email:'Email',subject:'Subject',message:'Message'}, fr:{name:'Nom',email:'E-mail',subject:'Objet',message:'Message'} };
+---
+<Base lang={lang} title={title} description={desc}>
+  <section class="page-hero"><div class="wrap page-heading"><span class="eyebrow">{t.available} / {section}</span><h1>{title}</h1><p>{desc}</p></div></section>
+  <section class="page-content"><div class="wrap">
+    {section==='projects' && <div class="grid">{projectRecords.map((p)=><article class="card"><a href={p.url}><img class="archive-image" src={p.image} alt={p.title} loading="lazy"/><p class="card-meta">{p.award}</p><h2>{p.title}</h2><p>{p.desc}</p><div class="tag-list">{p.tags.map((tag)=><span class="tag">{tag}</span>)}</div><p class="text-link">{t.ui.open} ←</p></a></article>)}{markdownProjects.map((entry)=><article class="card"><a href={`${base}${lang==='ar'?'':`${lang}/`}project/${entry.id}/`}><p class="card-meta">{entry.data.category}</p><h2>{entry.data.title}</h2><p>{entry.data.description}</p><div class="tag-list">{entry.data.technologies.map((tag)=><span class="tag">{tag}</span>)}</div><p class="text-link">{t.ui.open} ←</p></a></article>)}</div>}
+    {section==='education' && <><div class="timeline"><article class="timeline-item"><time>{t.ui.dateDegree}</time><div><h2>{t.ui.degree}</h2><p>{t.ui.university}</p><ul><li>{t.ui.award1} 2023</li><li>{t.ui.award2} 2022</li><li>{lang==='ar'?'عضو نشط في نادي الهندسة الإلكترونية UKMO':lang==='fr'?'Membre actif du club d’ingénierie électronique UKMO':'Active member of the UKMO Electronic Engineering Club'}</li></ul></div></article><article class="timeline-item"><time>{t.ui.bacDate}</time><div><h2>{t.ui.bac}</h2><p>{lang==='ar'?'ثانوية أحمد عبيدلي — ورقلة، الجزائر':lang==='fr'?'Lycée Ahmed Oubeidli — Ouargla, Algérie':'Ahmed Oubeidli High School — Ouargla, Algeria'}</p></div></article></div><p class="note">{t.ui.empty}</p></>}
+    {section==='experience' && <div class="timeline">{t.experience.map(([name,date,detail])=><article class="timeline-item"><time>{date}</time><div><h2>{name}</h2><p>{detail}</p><span class="pill">{t.ui.status}</span></div></article>)}</div>}
+    {section==='about' && <div class="prose"><h2>{t.tagline}</h2><p>{t.intro}</p><h3>{t.ui.tools}</h3><div class="tag-list">{t.tools.map((tool: string)=><span class="tag">{tool}</span>)}</div><p>{t.ui.empty}</p><a class="button" href={local('education')}>{t.nav.education}</a></div>}
+    {section==='github' && <><p class="note">{t.ui.ghHold}</p><div class="grid">{githubRepos.map((repo)=><article class="card"><p class="card-meta">{repo.language||t.ui.languages} · {lang==='ar'?'الحالة غير محددة':lang==='fr'?'Statut à confirmer':'Status to confirm'}</p><h2><a href={repo.url}>{repo.name}</a></h2><p>{repo.description||t.ui.empty}</p><p><a class="text-link" href={repo.url}>{t.ui.repository} ↗</a>{repo.homepage&&<> · <a class="text-link" href={repo.homepage}>{t.ui.open} ↗</a></>}</p><small>{t.ui.updated}: {repo.updated}</small></article>)}</div></>}
+    {section==='timeline' && <div class="timeline"><article class="timeline-item"><time>2019</time><div><h2>{t.ui.bac}</h2><p>{lang==='ar'?'ثانوية أحمد عبيدلي — ورقلة، الجزائر':lang==='fr'?'Lycée Ahmed Oubeidli — Ouargla, Algérie':'Ahmed Oubeidli High School — Ouargla, Algeria'}</p></div></article><article class="timeline-item"><time>{t.ui.dateDegree}</time><div><h2>{t.ui.degree}</h2><p>{t.ui.university}</p></div></article>{t.experience.map(([name,date,detail])=><article class="timeline-item"><time>{date}</time><div><h2>{name}</h2><p>{detail}</p></div></article>)}</div>}
+    {section==='teaching' && <div class="empty"><p>{t.ui.teachingHold}</p><p>{t.ui.empty}</p></div>}
+    {section==='travel' && <div class="empty"><p>{t.ui.tripsHold}</p><p>{t.ui.empty}</p></div>}
+    {section==='national-service' && <div class="empty"><p>{t.ui.serviceHold}</p><p>{t.ui.empty}</p></div>}
+    {section==='journal' && (journalEntries.length ? <div class="grid">{journalEntries.map((entry)=><article class="card"><a href={`${base}${lang==='ar'?'':`${lang}/`}journal/${entry.id}/`}><p class="card-meta">{entry.data.category} · <time datetime={entry.data.pubDate.toISOString()}>{entry.data.pubDate.toLocaleDateString(lang)}</time></p><h2>{entry.data.title}</h2><p>{entry.data.summary}</p></a></article>)}</div> : <div class="empty"><p>{t.ui.empty}</p></div>)}
+    {section==='contact' && <div class="contact-grid"><div class="contact-links"><a href={`mailto:${siteData.email}`}>{siteData.email}</a><a href="tel:+213553699473" dir="ltr">+213 553 69 94 73</a><a href="tel:+213658891962" dir="ltr">+213 658 89 19 62</a><a href={siteData.github}>{t.ui.github}</a><a href={siteData.linkedin}>{t.ui.linkedIn}</a></div><form class="contact-form" id="contact-form"><label>{langNames[lang].name}<input name="name" required /></label><label>{langNames[lang].email}<input name="email" type="email" required /></label><label>{langNames[lang].subject}<input name="subject" required /></label><label>{langNames[lang].message}<textarea name="message" required></textarea></label><button class="button primary" type="submit">{t.ui.sendEmail}</button><p class="sr-status" aria-live="polite">{t.ui.localOnly}</p></form></div>}
+    {section==='search' && <><div class="filters"><input id="site-search" type="search" aria-label={t.ui.searchPlaceholder} placeholder={t.ui.searchPlaceholder}/><select id="site-filter" aria-label={t.ui.filter}><option value="all">{t.ui.all}</option>{sectionSlugs.map((slug)=><option value={slug}>{t.sections[slug][0]}</option>)}</select></div><p id="search-count" class="sr-status" aria-live="polite"></p><div id="search-results" class="grid">{searchItems.map((item)=><a class="card" data-category={item.category} data-search={`${item.title} ${item.description}`} href={item.href}><span class="card-meta">{t.sections[item.category as keyof typeof t.sections][0]}</span><h2>{item.title}</h2><p>{item.description}</p></a>)}</div><p id="no-results" class="empty" hidden>{t.ui.noResults}</p></>}
+  </div></section>
+</Base>

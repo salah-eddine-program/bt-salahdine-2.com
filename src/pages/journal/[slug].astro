@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import MarkdownContent from '../../components/MarkdownContent.astro';
+export async function getStaticPaths() {
+  const entries = await getCollection('journal');
+  return entries.filter(({ data }) => data.lang === 'ar' && !data.draft).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<MarkdownContent entry={entry} lang="ar" kind="journal" />

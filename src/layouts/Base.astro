@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import { content, languages, siteData } from '../data/site';
+import type { Language } from '../data/site';
+const { lang = 'ar', title, description, fallbackSection } = Astro.props;
+const t = content[lang];
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const path = Astro.url.pathname.replace(/^\/bt-salahdine\.com/, '').replace(/^\/(ar|fr|en)(?=\/|$)/, '') || '/';
+const current = path === '/' ? '' : path.replace(/^\//, '').replace(/\/$/, '');
+const localized = (l: Language) => fallbackSection && l !== lang
+  ? `${base}${l === 'ar' ? '' : `${l}/`}${fallbackSection}/`
+  : `${base}${l === 'ar' ? '' : `${l}/`}${current ? `${current}${current.endsWith('.html') ? '' : '/'}` : ''}`;
+const titleText = `${title} — ${siteData.name}`;
+const canonicalPath = Astro.url.pathname.endsWith('.html/') ? Astro.url.pathname.slice(0, -1) : Astro.url.pathname;
+const url = `https://salah-eddine-program.github.io${canonicalPath}`;
+---
+<!doctype html>
+<html lang={t.lang} dir={t.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{titleText}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {languages.map((l) => <link rel="alternate" hreflang={l === 'ar' ? 'ar' : l} href={`https://salah-eddine-program.github.io${localized(l)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`https://salah-eddine-program.github.io${base}`} />
+    <meta property="og:type" content="website" /><meta property="og:title" content={titleText} /><meta property="og:description" content={description} /><meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#102b36" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context':'https://schema.org', '@type':'Person', name:siteData.name, jobTitle:t.tagline, email:siteData.email, url:'https://salah-eddine-program.github.io/bt-salahdine.com/', sameAs:[siteData.github,siteData.linkedin] })} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.ui.skip}</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href={`${base}${lang === 'ar' ? '' : `${lang}/`}`} aria-label={siteData.name}><span class="brand-mark">SB</span><span>Salah Eddine<span class="brand-last"> Benettouati</span></span></a>
+        <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label={t.ui.menu}><span></span><span></span></button>
+        <nav id="site-nav" aria-label="Primary navigation">
+          <a href={`${base}${lang==='ar'?'':`${lang}/`}projects/`}>{t.nav.projects}</a>
+          <a href={`${base}${lang==='ar'?'':`${lang}/`}education/`}>{t.nav.education}</a>
+          <a href={`${base}${lang==='ar'?'':`${lang}/`}experience/`}>{t.nav.experience}</a>
+          <a href={`${base}${lang==='ar'?'':`${lang}/`}journal/`}>{t.nav.journal}</a>
+          <a href={`${base}${lang==='ar'?'':`${lang}/`}search/`}>{t.nav.search}</a>
+        </nav>
+        <div class="header-tools">
+          <div class="language-switch" aria-label={t.locale}>{languages.map((l) => <a lang={l} href={localized(l)} aria-current={l===lang?'page':undefined}>{l.toUpperCase()}</a>)}</div>
+          <button class="theme-toggle" aria-label={t.ui.theme} title={t.ui.theme}>◐</button>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer"><div><a class="brand footer-brand" href={`${base}${lang==='ar'?'':`${lang}/`}`}><span class="brand-mark">SB</span><span>{siteData.name}</span></a><p>{t.ui.footer}</p></div><div class="footer-links"><a href={siteData.github}>{t.ui.github}</a><a href={siteData.linkedin}>{t.ui.linkedIn}</a><a href={`mailto:${siteData.email}`}>{t.ui.sendEmail}</a></div><small>© {new Date().getFullYear()} {siteData.name}</small></footer>
+    <script>import '../scripts/client.ts';</script>
+    <script>
+      const toggle = document.querySelector('.menu-toggle');
+      const nav = document.querySelector('#site-nav');
+      toggle?.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); nav?.classList.toggle('open', open); });
+      const theme = document.querySelector('.theme-toggle');
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.dataset.theme = saved;
+      theme?.addEventListener('click', () => { const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = next; localStorage.setItem('theme', next); });
+    </script>
+  </body>
+</html>
