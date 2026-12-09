@@ -13,7 +13,10 @@ const dynamicCollections = [
 for (const [route, collection, language] of dynamicCollections) {
   const sourceDir = path.resolve('src/content', collection);
   const knownSlugs = new Set();
-  for (const file of await readdir(sourceDir, { withFileTypes: true })) {
+  for (const file of await readdir(sourceDir, { withFileTypes: true }).catch((error) => {
+    if (error.code === 'ENOENT') { console.warn(`Content directory ${path.relative(process.cwd(), sourceDir)} not found; treating "${collection}" as empty.`); return []; }
+    throw error;
+  })) {
     if (!file.isFile() || !file.name.endsWith('.md')) continue;
     const content = await readFile(path.join(sourceDir, file.name), 'utf8');
     const declaredLanguage = content.match(/^lang:\s*['"]?(ar|fr|en)['"]?\s*$/m)?.[1] ?? 'ar';
@@ -29,7 +32,8 @@ for (const [route, collection, language] of dynamicCollections) {
 }
 for (const alias of aliases) {
   const routeDir = path.join(dist, alias);
-  const html = await readFile(path.join(routeDir, 'index.html'));
+  const html = await readFile(path.join(routeDir, 'index.html')).catch(() => null);
+  if (!html) { console.warn(`Alias route ${alias} was not generated; skipping.`); continue; }
   await rm(routeDir, { recursive: true, force: true });
   await writeFile(path.join(dist, alias), html);
 }
