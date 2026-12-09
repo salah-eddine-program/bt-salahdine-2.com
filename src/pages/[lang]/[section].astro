@@ -1,0 +1,7 @@
+---
+import SectionContent from '../../components/SectionContent.astro';
+import { sectionSlugs } from '../../data/site';
+export function getStaticPaths(){return ['en','fr'].flatMap((lang)=>sectionSlugs.map((section)=>({params:{lang,section},props:{lang,section}})));}
+const {lang,section}=Astro.props;
+---
+<SectionContent lang={lang} section={section} />

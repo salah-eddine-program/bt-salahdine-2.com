@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import MarkdownContent from '../../../components/MarkdownContent.astro';
+export async function getStaticPaths() {
+  const [projects, journal] = await Promise.all([getCollection('projects'), getCollection('journal')]);
+  const entries = [
+    ...projects.filter(({ data }) => data.lang !== 'ar').map((entry) => ({ entry, collection: 'projects' })),
+    ...journal.filter(({ data }) => data.lang !== 'ar' && !data.draft).map((entry) => ({ entry, collection: 'journal' })),
+  ];
+  return entries.map(({ entry, collection }) => ({
+    params: { lang: entry.data.lang, collection: collection === 'projects' ? 'project' : 'journal', slug: entry.id },
+    props: { entry, lang: entry.data.lang, kind: collection === 'projects' ? 'project' : 'journal' },
+  }));
+}
+const { entry, lang, kind } = Astro.props;
+---
+<MarkdownContent entry={entry} lang={lang} kind={kind} />

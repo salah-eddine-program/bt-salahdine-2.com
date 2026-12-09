@@ -1,0 +1,23 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { content } from '../data/site';
+const { entry, lang, kind } = Astro.props;
+const t = content[lang];
+const { Content } = await render(entry);
+const title = entry.data.title;
+const description = entry.data.description || entry.data.summary || title;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const metadata = kind === 'project' ? entry.data.category : entry.data.category;
+const date = entry.data.pubDate || entry.data.date;
+const fallbackSection = kind === 'project' ? 'projects' : 'journal';
+---
+<Base lang={lang} title={title} description={description} fallbackSection={fallbackSection}>
+  <section class="page-hero"><div class="wrap page-heading"><span class="eyebrow">{kind === 'project' ? t.nav.projects : t.nav.journal} / {metadata}</span><h1>{title}</h1><p>{description}</p></div></section>
+  <section class="page-content"><article class="wrap prose markdown-entry">
+    {date && <p class="card-meta"><time datetime={new Date(date).toISOString()}>{new Date(date).toLocaleDateString(lang)}</time></p>}
+    {kind === 'project' && <p class="note">{t.ui.measurements}</p>}
+    <Content />
+    <a class="button" href={`${base}${lang === 'ar' ? '' : `${lang}/`}${kind === 'project' ? 'projects/' : 'journal/'}`}>{kind === 'project' ? t.nav.projects : t.nav.journal}</a>
+  </article></section>
+</Base>
